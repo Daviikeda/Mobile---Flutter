@@ -16,11 +16,22 @@ class DetalhesReceita extends StatelessWidget {
 
   final Receita receita;
 
+  /// Indica se já há um detalhe aberto (ou abrindo).
+  static bool _aberta = false;
+
   /// Abre a tela por cima de tudo (sem a barra inferior).
-  static Future<void> abrir(BuildContext context, Receita receita) {
-    return Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(builder: (_) => DetalhesReceita(receita: receita)),
-    );
+  /// Toques repetidos enquanto ela está aberta são ignorados (RF06),
+  /// evitando empilhar o mesmo detalhe duas vezes.
+  static Future<void> abrir(BuildContext context, Receita receita) async {
+    if (_aberta) return;
+    _aberta = true;
+    try {
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute(builder: (_) => DetalhesReceita(receita: receita)),
+      );
+    } finally {
+      _aberta = false;
+    }
   }
 
   @override

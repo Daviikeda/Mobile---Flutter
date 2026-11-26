@@ -74,7 +74,11 @@ class _ExplorarPageState extends State<ExplorarPage> {
     }
   }
 
-  void _abrirPesquisa() {
+  /// Evita abrir a pesquisa duas vezes com toques repetidos (RF06).
+  bool _pesquisaAberta = false;
+
+  Future<void> _abrirPesquisa() async {
+    if (_pesquisaAberta) return;
     final termo = _buscaController.text.trim();
     if (termo.isEmpty) {
       setState(() => _erroBusca = 'Digite um nome para pesquisar.');
@@ -82,9 +86,14 @@ class _ExplorarPageState extends State<ExplorarPage> {
     }
     setState(() => _erroBusca = null);
     FocusScope.of(context).unfocus();
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => PesquisaPage(api: widget.api, termoInicial: termo),
-    ));
+    _pesquisaAberta = true;
+    try {
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => PesquisaPage(api: widget.api, termoInicial: termo),
+      ));
+    } finally {
+      _pesquisaAberta = false;
+    }
   }
 
   List<String> get _categorias {

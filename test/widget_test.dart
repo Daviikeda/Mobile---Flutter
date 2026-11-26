@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:projeto_final/favorites/favoritos_controller.dart';
+import 'package:projeto_final/receita/detalhes_receita.dart';
 import 'package:projeto_final/receita/receita.dart';
 import 'package:projeto_final/receita/receita_api.dart';
 
@@ -115,6 +117,34 @@ void main() {
         throwsA(isA<ApiException>().having((e) => e.tipo, 'tipo', TipoErroApi.semConexao)),
       );
     });
+  });
+
+  testWidgets('toque duplo abre o detalhe só uma vez (RF06)', (tester) async {
+    const receita = Receita(id: 1, nome: 'X-Tudo');
+    await tester.pumpWidget(FavoritosScope(
+      controller: FavoritosController(),
+      child: MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => DetalhesReceita.abrir(context, receita),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('abrir'));
+    await tester.tap(find.text('abrir'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DetalhesReceita, skipOffstage: false), findsOneWidget);
+
+    // Depois de voltar, dá para abrir de novo normalmente.
+    Navigator.of(tester.element(find.byType(DetalhesReceita))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DetalhesReceita), findsOneWidget);
   });
 
   test('favoritos não duplicam e podem ser removidos', () {
