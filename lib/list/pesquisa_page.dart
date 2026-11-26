@@ -196,7 +196,7 @@ class _PesquisaPageState extends State<PesquisaPage> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Você pode buscar por parte do nome da receita, como "burger" ou "costela".',
+                  'Você pode buscar por parte do nome da receita, como "pizza" ou "chicken".',
                   style: texto.bodyMedium?.copyWith(color: Cores.textoSuave),
                 ),
               ),

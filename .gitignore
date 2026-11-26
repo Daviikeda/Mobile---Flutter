@@ -47,8 +47,5 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# API (json-server)
-api/node_modules/
-
 # Config local do Claude
 .claude/

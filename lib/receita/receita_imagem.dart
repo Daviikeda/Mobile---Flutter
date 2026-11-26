@@ -4,7 +4,7 @@ import '../core/tema.dart';
 import 'receita.dart';
 
 /// Mostra a foto da receita ou, se ela não existir ou falhar,
-/// um placeholder ilustrado com o ícone da categoria.
+/// um placeholder ilustrado com o ícone do tipo de refeição.
 class ReceitaImagem extends StatelessWidget {
   const ReceitaImagem({
     super.key,

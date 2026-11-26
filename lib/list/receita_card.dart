@@ -47,9 +47,9 @@ class ReceitaCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (receita.categoria != null)
+                    if (receita.cozinha != null)
                       Text(
-                        receita.categoria!.toUpperCase(),
+                        receita.cozinha!.toUpperCase(),
                         style: texto.labelSmall?.copyWith(
                           color: Cores.brasa,
                           fontWeight: FontWeight.w700,

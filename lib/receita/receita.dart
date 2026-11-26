@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Modelo de uma receita recebida da API.
+/// Modelo de uma receita recebida da API DummyJSON Recipes.
 ///
 /// Todos os campos opcionais são tratados com cuidado: a API pode mandar
 /// um campo ausente, nulo ou com tipo diferente do esperado.
@@ -8,15 +8,16 @@ class Receita {
   const Receita({
     required this.id,
     required this.nome,
-    this.categoria,
-    this.descricao,
+    this.cozinha,
     this.ingredientes = const [],
     this.instrucoes = const [],
     this.tempoPreparo,
     this.tempoCozimento,
     this.porcoes,
     this.dificuldade,
+    this.calorias,
     this.avaliacao,
+    this.numeroAvaliacoes,
     this.tiposRefeicao = const [],
     this.tags = const [],
     this.imagem,
@@ -24,25 +25,29 @@ class Receita {
 
   final int id;
   final String nome;
-  final String? categoria;
-  final String? descricao;
+
+  /// Origem do prato (campo "cuisine"), ex.: Italian, Brazilian.
+  final String? cozinha;
   final List<String> ingredientes;
   final List<String> instrucoes;
   final int? tempoPreparo;
   final int? tempoCozimento;
   final int? porcoes;
   final String? dificuldade;
+
+  /// Calorias por porção (campo "caloriesPerServing").
+  final int? calorias;
   final double? avaliacao;
+
+  /// Quantidade de avaliações (campo "reviewCount").
+  final int? numeroAvaliacoes;
   final List<String> tiposRefeicao;
   final List<String> tags;
   final String? imagem;
 
   /// Converte o JSON da API em [Receita].
   /// Lança [FormatException] se o objeto não tiver o mínimo necessário (id).
-  ///
-  /// [baseUrl]: se a imagem vier como caminho relativo ("/images/x.jpg"),
-  /// ela é completada com o endereço da API ("http://10.0.2.2:3000/images/x.jpg").
-  factory Receita.fromJson(Map<String, dynamic> json, {String? baseUrl}) {
+  factory Receita.fromJson(Map<String, dynamic> json) {
     final id = _paraInt(json['id']);
     if (id == null) {
       throw const FormatException('Receita sem "id" válido.');
@@ -53,33 +58,33 @@ class Receita {
     return Receita(
       id: id,
       nome: nome ?? 'Receita sem nome',
-      categoria: _paraTexto(json['category']),
-      descricao: _paraTexto(json['description']),
+      cozinha: _paraTexto(json['cuisine']),
       ingredientes: _paraListaTexto(json['ingredients']),
       instrucoes: _paraListaTexto(json['instructions']),
       tempoPreparo: _paraInt(json['prepTimeMinutes']),
       tempoCozimento: _paraInt(json['cookTimeMinutes']),
       porcoes: _paraPositivo(json['servings']),
       dificuldade: _paraTexto(json['difficulty']),
+      calorias: _paraPositivo(json['caloriesPerServing']),
       // rating pode vir como int (5) ou double (4.8): tratamos como num.
       avaliacao: json['rating'] is num ? (json['rating'] as num).toDouble() : null,
+      numeroAvaliacoes: _paraInt(json['reviewCount']),
+      // mealType é uma lista; se vier um texto único, vira lista de 1 item.
       tiposRefeicao: _paraListaTexto(json['mealType']),
       tags: _paraListaTexto(json['tags']),
-      imagem: _resolverImagem(_paraTexto(json['image']), baseUrl),
+      imagem: _validarImagem(_paraTexto(json['image'])),
     );
   }
 
-  /// URL completa (http/https) é usada como está; caminho relativo é
-  /// resolvido a partir do endereço da API. Qualquer outra coisa vira null.
-  static String? _resolverImagem(String? imagem, String? baseUrl) {
+  /// Só aceita endereços http/https. Qualquer outra coisa vira null
+  /// e a interface mostra a alternativa visual.
+  static String? _validarImagem(String? imagem) {
     if (imagem == null) return null;
     final uri = Uri.tryParse(imagem);
-    if (uri == null) return null;
-    if (uri.hasScheme) {
-      return (uri.scheme == 'http' || uri.scheme == 'https') ? imagem : null;
+    if (uri == null || !(uri.scheme == 'http' || uri.scheme == 'https')) {
+      return null;
     }
-    if (baseUrl == null) return null;
-    return Uri.parse(baseUrl).resolveUri(uri).toString();
+    return imagem;
   }
 
   // ---------- Dados calculados para a interface ----------
@@ -103,12 +108,14 @@ class Receita {
       ? null
       : '${avaliacao!.toStringAsFixed(1).replaceAll('.', ',')} / 5';
 
-  /// Ícone que representa a categoria (usado quando não há imagem).
+  /// Ícone que representa o tipo de refeição (usado quando não há imagem).
   IconData get icone {
-    final c = (categoria ?? '').toLowerCase();
-    if (c.contains('hamb') || c.contains('burger')) return Icons.lunch_dining;
-    if (c.contains('churr') || c.contains('carne')) return Icons.outdoor_grill;
-    if (c.contains('lanch') || c.contains('sandu')) return Icons.fastfood;
+    final tipos = [...tiposRefeicao, ...tags].map((t) => t.toLowerCase()).join(' ');
+    if (tipos.contains('dessert')) return Icons.cake_outlined;
+    if (tipos.contains('beverage') || tipos.contains('smoothie')) return Icons.local_drink_outlined;
+    if (tipos.contains('breakfast')) return Icons.free_breakfast_outlined;
+    if (tipos.contains('snack') || tipos.contains('appetizer')) return Icons.fastfood_outlined;
+    if (tipos.contains('pizza')) return Icons.local_pizza_outlined;
     return Icons.restaurant_menu;
   }
 

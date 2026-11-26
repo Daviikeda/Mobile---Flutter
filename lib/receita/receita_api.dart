@@ -18,7 +18,7 @@ class ApiException implements Exception {
   /// Mensagem em linguagem simples para mostrar na tela.
   String get mensagem => switch (tipo) {
         TipoErroApi.semConexao =>
-          'Não foi possível conectar ao servidor. Verifique sua conexão e se a API está ligada.',
+          'Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente novamente.',
         TipoErroApi.tempoEsgotado =>
           'O servidor demorou demais para responder. Tente novamente.',
         TipoErroApi.status =>
@@ -32,12 +32,14 @@ class ApiException implements Exception {
   String toString() => 'ApiException($tipo, $detalhe)';
 }
 
-/// Serviço que conversa com a API de receitas.
+/// Serviço que conversa com a API DummyJSON Recipes.
 ///
-/// Endpoints (json-server):
-///   GET /recipes                 -> todas as receitas
-///   GET /recipes?name_like=termo -> pesquisa por parte do nome
+/// Endpoints usados:
+///   GET /recipes?limit=0         -> todas as receitas (limit=0 = sem paginação)
+///   GET /recipes/search?q=termo  -> pesquisa por nome
 ///   GET /recipes/{id}            -> uma receita
+///
+/// As respostas de lista vêm no formato { "recipes": [...], "total": n, ... }.
 class ReceitaApi {
   ReceitaApi({http.Client? client, String? baseUrl})
       : _client = client ?? http.Client(),
@@ -47,7 +49,9 @@ class ReceitaApi {
   final String _baseUrl;
 
   Future<List<Receita>> listar() async {
-    final corpo = await _get(Uri.parse('$_baseUrl/recipes'));
+    final uri = Uri.parse('$_baseUrl/recipes')
+        .replace(queryParameters: {'limit': '0'});
+    final corpo = await _get(uri);
     return _converterLista(corpo);
   }
 
@@ -57,10 +61,9 @@ class ReceitaApi {
     if (limpo.isEmpty) {
       throw ArgumentError('O termo de pesquisa não pode ser vazio.');
     }
-    // name_like usa expressão regular: escapamos caracteres especiais
-    // para que buscas como "x+" ou "(teste" não quebrem a consulta.
-    final uri = Uri.parse('$_baseUrl/recipes')
-        .replace(queryParameters: {'name_like': RegExp.escape(limpo)});
+    // queryParameters codifica o termo (espaços, acentos, &...) na URL.
+    final uri = Uri.parse('$_baseUrl/recipes/search')
+        .replace(queryParameters: {'q': limpo, 'limit': '0'});
     final corpo = await _get(uri);
     return _converterLista(corpo);
   }
@@ -119,7 +122,7 @@ class ReceitaApi {
 
   Receita _converterReceita(Map<String, dynamic> json) {
     try {
-      return Receita.fromJson(json, baseUrl: _baseUrl);
+      return Receita.fromJson(json);
     } on FormatException catch (e) {
       throw ApiException(TipoErroApi.formato, e.message);
     }

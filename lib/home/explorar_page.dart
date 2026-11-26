@@ -29,8 +29,8 @@ class _ExplorarPageState extends State<ExplorarPage> {
   List<Receita> _receitas = [];
   ApiException? _erro;
 
-  /// Categoria escolhida nos chips (null = todas).
-  String? _categoria;
+  /// Tipo de refeição escolhido nos chips (null = todas).
+  String? _tipo;
 
   @override
   void initState() {
@@ -96,12 +96,13 @@ class _ExplorarPageState extends State<ExplorarPage> {
     }
   }
 
-  List<String> get _categorias {
+  /// Tipos de refeição presentes nas receitas, em ordem alfabética.
+  List<String> get _tipos {
     final set = <String>{};
     for (final r in _receitas) {
-      if (r.categoria != null) set.add(r.categoria!);
+      set.addAll(r.tiposRefeicao);
     }
-    return set.toList();
+    return set.toList()..sort();
   }
 
   @override
@@ -208,9 +209,9 @@ class _ExplorarPageState extends State<ExplorarPage> {
           ];
         }
 
-        final lista = _categoria == null
+        final lista = _tipo == null
             ? _receitas
-            : _receitas.where((r) => r.categoria == _categoria).toList();
+            : _receitas.where((r) => r.tiposRefeicao.contains(_tipo)).toList();
 
         return [
           SliverToBoxAdapter(
@@ -229,7 +230,7 @@ class _ExplorarPageState extends State<ExplorarPage> {
               ),
             ),
           ),
-          // Filtro por categoria
+          // Filtro por tipo de refeição
           SliverToBoxAdapter(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -238,15 +239,15 @@ class _ExplorarPageState extends State<ExplorarPage> {
                 children: [
                   ChoiceChip(
                     label: Text('Todas (${_receitas.length})'),
-                    selected: _categoria == null,
-                    onSelected: (_) => setState(() => _categoria = null),
+                    selected: _tipo == null,
+                    onSelected: (_) => setState(() => _tipo = null),
                   ),
-                  for (final c in _categorias) ...[
+                  for (final c in _tipos) ...[
                     const SizedBox(width: 8),
                     ChoiceChip(
                       label: Text(c),
-                      selected: _categoria == c,
-                      onSelected: (_) => setState(() => _categoria = c),
+                      selected: _tipo == c,
+                      onSelected: (_) => setState(() => _tipo = c),
                     ),
                   ],
                 ],
@@ -294,7 +295,7 @@ class _Banner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Receitas da casa',
+                  'Receitas do mundo',
                   style: texto.titleLarge?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -302,7 +303,7 @@ class _Banner extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Lanches, sanduíches e carnes criados pelo Zorba, reunidos num só lugar.',
+                  'Pratos de várias cozinhas, com ingredientes e modo de preparo, num só lugar.',
                   style: texto.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.9),
                   ),
@@ -311,7 +312,7 @@ class _Banner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Icon(Icons.outdoor_grill,
+          Icon(Icons.ramen_dining,
               size: 64, color: Colors.white.withValues(alpha: 0.9)),
         ],
       ),

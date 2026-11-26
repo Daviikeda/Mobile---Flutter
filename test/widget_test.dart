@@ -45,14 +45,19 @@ void main() {
       expect(r.tiposRefeicao, ['Lanche']);
     });
 
-    test('resolve caminho relativo da imagem com o endereço da API', () {
-      final relativa = Receita.fromJson(
-          {'id': 1, 'image': '/images/x-tudo.jpg'}, baseUrl: 'http://10.0.2.2:3000');
-      final completa = Receita.fromJson(
-          {'id': 2, 'image': 'https://site.com/foto.jpg'}, baseUrl: 'http://10.0.2.2:3000');
-      final invalida = Receita.fromJson({'id': 3, 'image': 'ftp://x/y.jpg'});
-      expect(relativa.imagem, 'http://10.0.2.2:3000/images/x-tudo.jpg');
-      expect(completa.imagem, 'https://site.com/foto.jpg');
+    test('lê campos extras da DummyJSON e valida a imagem', () {
+      final r = Receita.fromJson({
+        'id': 1,
+        'cuisine': 'Brazilian',
+        'caloriesPerServing': 300,
+        'reviewCount': 98,
+        'image': 'https://cdn.dummyjson.com/recipe-images/1.webp',
+      });
+      final invalida = Receita.fromJson({'id': 2, 'image': 'ftp://x/y.jpg'});
+      expect(r.cozinha, 'Brazilian');
+      expect(r.calorias, 300);
+      expect(r.numeroAvaliacoes, 98);
+      expect(r.imagem, 'https://cdn.dummyjson.com/recipe-images/1.webp');
       expect(invalida.imagem, isNull);
     });
 
@@ -68,22 +73,28 @@ void main() {
           client: MockClient((req) async => resposta(req)),
         );
 
-    test('lista receitas (lista pura ou {recipes: []})', () async {
-      final api1 = apiCom((_) => http.Response(jsonEncode([{'id': 1, 'name': 'A'}]), 200));
-      final api2 = apiCom((_) => http.Response(
-          jsonEncode({'recipes': [{'id': 1, 'name': 'A'}]}), 200));
-      expect((await api1.listar()).single.nome, 'A');
-      expect((await api2.listar()).single.nome, 'A');
-    });
-
-    test('pesquisa remove espaços e escapa o termo', () async {
+    test('lista receitas no formato da DummyJSON', () async {
       late Uri chamada;
       final api = apiCom((req) {
         chamada = req.url;
-        return http.Response('[]', 200);
+        return http.Response(
+            jsonEncode({'recipes': [{'id': 1, 'name': 'A'}], 'total': 1}), 200);
       });
-      await api.pesquisar('  x+ ');
-      expect(chamada.queryParameters['name_like'], r'x\+');
+      expect((await api.listar()).single.nome, 'A');
+      expect(chamada.path, '/recipes');
+      expect(chamada.queryParameters['limit'], '0');
+    });
+
+    test('pesquisa usa /recipes/search e remove espaços externos', () async {
+      late Uri chamada;
+      final api = apiCom((req) {
+        chamada = req.url;
+        return http.Response('{"recipes": [], "total": 0}', 200);
+      });
+      final resultado = await api.pesquisar('  pizza  ');
+      expect(chamada.path, '/recipes/search');
+      expect(chamada.queryParameters['q'], 'pizza');
+      expect(resultado, isEmpty);
     });
 
     test('recusa pesquisa vazia', () {

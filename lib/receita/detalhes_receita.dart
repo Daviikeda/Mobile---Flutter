@@ -41,9 +41,11 @@ class DetalhesReceita extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
 
     final subtitulo = [
-      if (receita.categoria != null) receita.categoria!,
+      if (receita.cozinha != null) receita.cozinha!,
       if (receita.dificuldade != null) receita.dificuldade!,
-      if (receita.avaliacaoTexto != null) 'Nota ${receita.avaliacaoTexto!}',
+      if (receita.avaliacaoTexto != null)
+        'Nota ${receita.avaliacaoTexto!}'
+            '${receita.numeroAvaliacoes != null ? ' (${receita.numeroAvaliacoes} avaliações)' : ''}',
     ].join('  •  ');
 
     return Scaffold(
@@ -100,10 +102,6 @@ class DetalhesReceita extends StatelessWidget {
                     Text(subtitulo,
                         style: texto.bodyMedium?.copyWith(color: Cores.textoSuave)),
                   ],
-                  if (receita.descricao != null) ...[
-                    const SizedBox(height: 14),
-                    Text(receita.descricao!, style: texto.bodyLarge),
-                  ],
                   const SizedBox(height: 20),
 
                   // Cartões de informação
@@ -128,7 +126,8 @@ class DetalhesReceita extends StatelessWidget {
                     const SizedBox(height: 10),
                     Text(
                       'Preparo: ${receita.tempoPreparo != null ? formatarMinutos(receita.tempoPreparo!) : 'não informado'}'
-                      '   •   Cozimento: ${receita.tempoCozimento != null ? formatarMinutos(receita.tempoCozimento!) : 'não informado'}',
+                      '   •   Cozimento: ${receita.tempoCozimento != null ? formatarMinutos(receita.tempoCozimento!) : 'não informado'}'
+                      '${receita.calorias != null ? '   •   ${receita.calorias} kcal/porção' : ''}',
                       style: texto.bodySmall?.copyWith(color: Cores.textoSuave),
                     ),
                   ],
