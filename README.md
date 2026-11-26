@@ -44,14 +44,40 @@ lib/
 test/                    testes do modelo, da API (MockClient) e dos favoritos
 ```
 
+## SDK usado
+
+| Ferramenta | Versão |
+|---|---|
+| Flutter | 3.47.7 (canal stable) |
+| Dart | 3.13.5 (`environment: sdk: ^3.13.5`) |
+| Android | compileSdk 36, targetSdk 36, minSdk 24 (Android 7.0+) |
+| Android NDK | 28.2.13676358 (exigido pelo Flutter no build Android) |
+| Node.js | 24.13 (qualquer versão 18+ serve, só para a API) |
+| IDE | Android Studio |
+
 ## Dependências
 
-- Flutter 3.47 / Dart SDK ^3.13
-- [`http`](https://pub.dev/packages/http): requisições GET
-- [`google_fonts`](https://pub.dev/packages/google_fonts): fontes Poppins e Lobster
-- Node.js 18+ (só para rodar a API): `json-server@0.17.4`
+**App (pubspec.yaml)**
+
+| Pacote | Versão | Uso |
+|---|---|---|
+| [`http`](https://pub.dev/packages/http) | ^1.6.0 | Requisições GET para a API |
+| [`google_fonts`](https://pub.dev/packages/google_fonts) | 8.0.0 | Fontes Poppins (textos) e Lobster (logo) |
+| `cupertino_icons` | ^1.0.8 | Ícones padrão do template |
+| `flutter_test` / `flutter_lints` | SDK / ^6.0.0 | Testes e regras de análise (dev) |
+
+**API (api/package.json)**
+
+| Pacote | Versão | Uso |
+|---|---|---|
+| [`json-server`](https://github.com/typicode/json-server) | 0.17.4 | Transforma o `db.json` numa API REST e serve as fotos |
 
 ## Como executar
+
+**Pré-requisitos:** Flutter, Android Studio com um emulador e Node.js instalados.
+No Android Studio, instale o NDK em *Settings → Languages & Frameworks → Android SDK →
+SDK Tools → Show Package Details → NDK (Side by side) 28.2.13676358*. Sem ele, o
+build Android falha com "did not install NDK".
 
 **1. Suba a API** (deixe esse terminal aberto):
 
