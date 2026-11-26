@@ -1,0 +1,12 @@
+{
+  "name": "zorbas-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST das receitas do Zorba's (json-server servindo o db.json)",
+  "scripts": {
+    "start": "json-server --watch db.json --static ./public --host 0.0.0.0 --port 3000"
+  },
+  "devDependencies": {
+    "json-server": "0.17.4"
+  }
+}
